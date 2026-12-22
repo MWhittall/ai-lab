@@ -8,9 +8,13 @@ const client = new Anthropic();
 const message = await client.messages.create({
   model: "claude-sonnet-5-5", // which model
   max_tokens: 300, // the most it may write back
+  system: `The current date and time is ${new Date().toString()}`,
   messages: [
     // the conversation so far
-    { role: "user", content: "Explain what a token is in two sentences." },
+    {
+      role: "user",
+      content: "What is today's date and the exact time right now?",
+    },
   ],
 });
 
