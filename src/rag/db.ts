@@ -1,4 +1,5 @@
 import pg from "pg";
+import { embed } from "./embed.js";
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -27,4 +28,21 @@ export async function insertChunk(
     "INSERT INTO chunks (source, chunk_index, content, embedding) VALUES ($1, $2, $3, $4::vector)",
     [source, index, content, JSON.stringify(embedding)],
   );
+}
+
+export async function search(question: string, limit = 5) {
+  const [queryEmbedding] = await embed([`search_query: ${question}`]);
+  const result = await pool.query(
+    `SELECT source, chunk_index, content, embedding <=> $1::vector AS distance
+     FROM chunks
+     ORDER BY distance
+     LIMIT $2`,
+    [JSON.stringify(queryEmbedding), limit],
+  );
+  return result.rows as {
+    source: string;
+    chunk_index: number;
+    content: string;
+    distance: number;
+  }[];
 }
