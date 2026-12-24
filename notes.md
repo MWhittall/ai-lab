@@ -32,6 +32,11 @@
 - **Tested:** 10 questions: 8 correct, 1 partial, 1 failure, recall@5 of 78%. Every failure was retrieval, never the model.
 - **Surprised:** the basilisk question failed with a _good-looking_ distance (0.285), because the search matched "Harry defeats an enemy" stories rather than the one chunk mentioning the basilisk. And editing a document to 999 minutes made Claude report it while flagging it as suspicious.
 
-## Thursday
+## Thursday: agents
 
-- (to add)
+- **Built:** an agent that uses Wednesday's RAG search as a tool, so Claude can search as many times as it needs before answering.
+- **Plain RAG versus agent:** in plain RAG, my code does one search and Claude answers from the results. In an agent, Claude decides what to search for and how many times. The agent found all 8 composers where plain RAG found 4, and fixed the Voldemort question too.
+- **The loop:** Claude only asks for searches; my code runs them, adds the request and results to the history, and loops until Claude answers (`stop_reason` isn't `"tool_use"`). A `MAX_TURNS` limit stops it looping forever.
+- **The tool description is a prompt:** it tells Claude what the tool does, when to use it, and the strategy ("search more than once"). A vague description leads to the tool not being used when needed, or being used badly.
+- **Planning:** the agent chose its own queries (one per film, plus a final broad check). It used its own knowledge to choose what to search for, but stuck to the sources when answering.
+- **Cost:** every turn resends the whole growing history, so agents use many more tokens (13,342 against about 1,400 for the music question). Even a one-search question costs more, because it needs two calls. Use plain RAG for simple fact lookups and an agent for questions that need several searches (routing).
