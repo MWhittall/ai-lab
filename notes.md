@@ -40,3 +40,15 @@
 - **The tool description is a prompt:** it tells Claude what the tool does, when to use it, and the strategy ("search more than once"). A vague description leads to the tool not being used when needed, or being used badly.
 - **Planning:** the agent chose its own queries (one per film, plus a final broad check). It used its own knowledge to choose what to search for, but stuck to the sources when answering.
 - **Cost:** every turn resends the whole growing history, so agents use many more tokens (13,342 against about 1,400 for the music question). Even a one-search question costs more, because it needs two calls. Use plain RAG for simple fact lookups and an agent for questions that need several searches (routing).
+
+## Thursday afternoon: building a UI with Claude Code
+
+- **Built:** a web app for the RAG system and the agent (React + Vite front end, a small Node server with `POST /api/ask`). Claude Code wrote the code from my spec; I reviewed the plan, tested it and checked the result.
+- **Spec-driven development:** I wrote `spec.md` first: goal, user flow, behaviour, states, out of scope and "done when" checks. A clear spec meant Claude Code built what I asked for and flagged where my code didn't fit, such as the scripts closing the database pool.
+- **Plan before code:** I asked for a plan and reviewed it before any code was written, which is cheaper than reviewing finished code.
+- **`spec.md` vs `CLAUDE.md`:** the spec says what to build; `CLAUDE.md` holds standing rules for working on the project (don't read `.env`, reuse `src/rag`, ask before installing packages).
+- **Security:** the API key stays on the server; the browser never talks to Claude directly. I also declined Claude Code's Chrome extension, because it would control my signed-in browser, which is far more access than testing a local page needs.
+- **Streaming events:** the server sends newline-delimited JSON events (`search`, `text`, `sources`, `error`, `done`), so the page can show agent searches live, then the answer and sources.
+- **Caught:** agent answers arrive in one burst, so the page adds a 30ms pause per piece to look like streaming. It's cosmetic; RAG mode streams for real.
+- **Lesson:** commit before asking the AI for each change, so every step can be undone.
+- **To revisit in January:** how the stream is read in `api.ts` (the buffer and `pop()`, and how `started` picks the error message), and `server.ts`.
